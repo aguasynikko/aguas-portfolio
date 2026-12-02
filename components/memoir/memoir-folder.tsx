@@ -49,7 +49,7 @@ export function MemoirFolder({ chapter }: { chapter: FolderChapter }) {
       href={href}
       onClick={onClick}
       data-open={open || undefined}
-      className="group block rounded-md outline-none [perspective:1200px] focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
+      className="group block min-w-0 rounded-md outline-none [perspective:1200px] focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
     >
       <div className="relative pt-7">
         {/* Back of the folder, with its tab. */}

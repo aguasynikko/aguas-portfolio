@@ -34,7 +34,7 @@ export async function MemoirSection() {
 
       <div className="grid gap-x-5 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((c, i) => (
-          <Reveal key={c.slug} delay={i * 0.08}>
+          <Reveal key={c.slug} delay={i * 0.08} className="min-w-0">
             <MemoirFolder chapter={toFolder(c)} />
           </Reveal>
         ))}

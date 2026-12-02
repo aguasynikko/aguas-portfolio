@@ -54,10 +54,16 @@
     /* Keeps sticky-nav anchors from covering section headings. */
     scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
+    /* No horizontal scroll on phones: 3D folder covers and wide media must
+       never widen the page. `clip` (not `hidden`) on body keeps it from
+       becoming a scroll container, so sticky elements still work. */
+    overflow-x: hidden;
   }
 
   body {
     @apply bg-canvas font-sans text-body antialiased;
+    overflow-x: hidden;
+    overflow-x: clip;
     font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
   }

@@ -103,7 +103,7 @@ export default async function CasePage({ params }: { params: Params }) {
         </Button>
 
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <article className="lg:col-span-8">
+          <article className="min-w-0 lg:col-span-8">
             <header className="mb-10">
               <p className="label mb-3 flex items-center gap-3">
                 <span aria-hidden className="h-px w-8 bg-line-strong" />
@@ -120,7 +120,7 @@ export default async function CasePage({ params }: { params: Params }) {
             <div className="max-w-[68ch]">{content}</div>
           </article>
 
-          <aside className="lg:col-span-4">
+          <aside className="min-w-0 lg:col-span-4">
             <dl className="lg:sticky lg:top-28">
               <MetaRow label="Chapter">{chapterLabel(meta.number)}</MetaRow>
               <MetaRow label="Filed">{formatFiled(meta.filed)}</MetaRow>
