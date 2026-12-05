@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, ArrowUpRight, FileText } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
 import { experience, person, projects, publications } from "@/data/resume";
 import {
   chapterLabel,
@@ -70,6 +71,11 @@ function resolveRelated(
     : null;
 }
 
+/** Stagger position for the .arrive entrance (see globals.css). */
+function step(n: number) {
+  return { "--arrive-step": n } as CSSProperties;
+}
+
 function MetaRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="border-t border-line py-3">
@@ -95,7 +101,7 @@ export default async function CasePage({ params }: { params: Params }) {
   return (
     <main id="main" className="pb-16 pt-24 sm:pt-28">
       <div className="container">
-        <Button asChild variant="ghost" size="sm" className="-ml-4 mb-8">
+        <Button asChild variant="ghost" size="sm" className="arrive -ml-4 mb-8" style={step(0)}>
           <Link href="/memoir">
             <ArrowLeft />
             Back to the memoir
@@ -105,22 +111,22 @@ export default async function CasePage({ params }: { params: Params }) {
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <article className="min-w-0 lg:col-span-8">
             <header className="mb-10">
-              <p className="label mb-3 flex items-center gap-3">
+              <p className="arrive label mb-3 flex items-center gap-3" style={step(0)}>
                 <span aria-hidden className="h-px w-8 bg-line-strong" />
                 {chapterLabel(meta.number)}
               </p>
-              <h1 className="text-gradient-heading pb-[0.08em] text-3xl leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
+              <h1 style={step(1)} className="arrive text-gradient-heading pb-[0.08em] text-3xl leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
                 {meta.title}
               </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+              <p className="arrive mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base" style={step(2)}>
                 {meta.summary}
               </p>
             </header>
 
-            <div className="max-w-[68ch]">{content}</div>
+            <div className="arrive max-w-[68ch]" style={step(3)}>{content}</div>
           </article>
 
-          <aside className="min-w-0 lg:col-span-4">
+          <aside className="arrive min-w-0 lg:col-span-4" style={step(4)}>
             <dl className="lg:sticky lg:top-28">
               <MetaRow label="Chapter">{chapterLabel(meta.number)}</MetaRow>
               <MetaRow label="Filed">{formatFiled(meta.filed)}</MetaRow>
@@ -162,7 +168,8 @@ export default async function CasePage({ params }: { params: Params }) {
 
         <nav
           aria-label="More chapters"
-          className="mt-16 grid gap-4 border-t border-line pt-8 sm:grid-cols-2"
+          style={step(5)}
+          className="arrive mt-16 grid gap-4 border-t border-line pt-8 sm:grid-cols-2"
         >
           {previous ? (
             <Link
