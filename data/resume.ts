@@ -135,7 +135,7 @@ export const experience: Experience[] = [
   },
   {
     id: "exoasia",
-    role: "Software Engineer Intern",
+    role: "Software Engineering Intern",
     company: "Exoasia Innovation Hub",
     start: "Apr. 2026",
     end: "Jun. 2026",
