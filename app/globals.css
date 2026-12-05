@@ -154,11 +154,10 @@
 /* ---------------------------------------------------------------------------
    Opening splash — a four second sequence, all CSS.
 
-     0.00s  handle strokes on
-     0.00s  case outline draws
-     0.90s  case floods with colour
-     1.50s  keyhole appears
-     2.30s  keyhole turns a quarter-turn clockwise
+     0.00s  owl outline is revealed from the head out to both wingtips
+     1.00s  silhouette floods with colour
+     1.60s  face mask appears, eyes still shut
+     2.30s  eyes open
      3.45s  panel dismisses
      4.00s  done
 
@@ -174,25 +173,19 @@
   }
 }
 
-@keyframes splash-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
+@keyframes splash-wipe-left {
   to {
-    stroke-dashoffset: 0;
+    transform: translateX(-100%);
   }
 }
 
-@keyframes splash-flood {
-  from {
-    fill-opacity: 0;
-  }
+@keyframes splash-wipe-right {
   to {
-    fill-opacity: 1;
+    transform: translateX(100%);
   }
 }
 
-@keyframes splash-lock-in {
+@keyframes splash-fade-in {
   from {
     opacity: 0;
   }
@@ -201,12 +194,12 @@
   }
 }
 
-@keyframes splash-lock-turn {
+@keyframes splash-eyes-open {
   from {
-    transform: rotate(0deg);
+    transform: scaleY(0.12);
   }
   to {
-    transform: rotate(90deg);
+    transform: scaleY(1);
   }
 }
 
@@ -220,44 +213,86 @@
   animation: splash-dismiss 0.55s cubic-bezier(0.22, 1, 0.36, 1) 3.45s forwards;
 }
 
+/* The owl is about 3:1, so it is sized by width and kept inside narrow
+   phones. viewBox units: 474 across, so 1 unit is ~0.4px at 12rem. */
 .splash-mark {
-  width: 5rem;
-  height: 5rem;
+  position: relative;
+  width: min(12rem, 70vw);
+  aspect-ratio: 474 / 148;
+}
+
+/* Every layer shares the same viewBox, so stacking them lines the owl up. */
+.splash-layer,
+.splash-layer svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Static: painted once. The wipes below do the revealing. */
+.splash-outline path {
   stroke: hsl(var(--heading));
-  stroke-width: 1.1;
+  stroke-width: 3;
+  /* Mitred so the restored corners stay pointed. */
+  stroke-linejoin: miter;
+  stroke-miterlimit: 6;
 }
 
-.splash-handle,
-.splash-case {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: splash-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+/* Two background-coloured panels meet at the owl's centre line and slide
+   apart, so the outline appears from the head outward, mirrored. Sliding is
+   a transform, so the compositor runs it even while the main thread is busy
+   hydrating (a stroke-dashoffset draw repaints every frame and stutters).
+   Each panel's inner edge is a 2rem gradient so the reveal has a soft front;
+   the solid part of each panel reaches exactly to the centre line. Past the
+   mark they paint the same colour as the splash, so they are invisible. */
+.splash-wipe {
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  width: calc(50% + 2rem);
+  will-change: transform;
+  animation: 1s cubic-bezier(0.45, 0, 0.25, 1) forwards;
 }
 
-/* The handle lands first so the case reads as the closing stroke. */
-.splash-handle {
-  animation-duration: 0.6s;
+.splash-wipe-left {
+  left: 0;
+  background: linear-gradient(to left, transparent, hsl(var(--base)) 2rem);
+  animation-name: splash-wipe-left;
 }
 
-.splash-case {
+.splash-wipe-right {
+  right: 0;
+  background: linear-gradient(to right, transparent, hsl(var(--base)) 2rem);
+  animation-name: splash-wipe-right;
+}
+
+.splash-body {
   fill: hsl(var(--heading));
-  fill-opacity: 0;
-  animation:
-    splash-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards,
-    splash-flood 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
+  opacity: 0;
+  animation: splash-fade-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1s forwards;
 }
 
-.splash-lock {
+/* Cut out in the background colour, so it only reads once the body is full. */
+.splash-face {
   fill: hsl(var(--base));
-  stroke: none;
   opacity: 0;
-  /* fill-box so the quarter-turn pivots on the keyhole itself rather than
-     the origin of the whole 24x24 canvas. */
-  transform-box: fill-box;
-  transform-origin: center;
-  animation:
-    splash-lock-in 0.45s ease-out 1.5s forwards,
-    splash-lock-turn 0.8s cubic-bezier(0.65, 0, 0.35, 1) 2.3s forwards;
+  animation: splash-fade-in 0.45s ease-out 1.6s forwards;
+}
+
+/* Shut to a slit until 2.3s. The whole layer scales about the eyes'
+   centre line (41.22% down the viewBox), so both eyes open in place. */
+.splash-eyes {
+  fill: hsl(var(--heading));
+  transform-origin: 50% 41.22%;
+  transform: scaleY(0.12);
+  animation: splash-eyes-open 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) 2.3s forwards;
+}
+
+.splash-body,
+.splash-face,
+.splash-eyes {
+  will-change: opacity, transform;
 }
 
 @layer components {
