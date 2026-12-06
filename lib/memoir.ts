@@ -22,7 +22,10 @@ export interface ChapterFrontmatter {
   title: string;
   /** One-sentence hook for folders and meta descriptions. */
   summary: string;
-  /** ISO date (YYYY-MM-DD) the experience happened. Drives order and number. */
+  /**
+   * ISO date (YYYY-MM-DD) the experience happened. Drives order and number.
+   * Add a time (YYYY-MM-DDTHH:mm) when two Chapters share a day.
+   */
   filed: string;
   /** Where it happened. */
   scene: string;
@@ -100,8 +103,9 @@ export async function getPublicationMemoirLinks(): Promise<MemoirLinks> {
   return links;
 }
 
+/** Accepts a date or a date-time; only the date is shown. */
 export function formatFiled(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+  return new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
